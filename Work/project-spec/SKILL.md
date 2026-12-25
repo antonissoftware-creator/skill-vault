@@ -21,7 +21,7 @@ synced_at: <UTC ISO 8601>
 head: <full object ID or unborn or no-git>
 locked: false
 
-<component> | <declared, observed, unknown or conflicting> | <technical compatibility constraint> | <source and observation time if applicable>
+<component and environment> | <declared, observed, inferred, unknown or conflicting> | <technical constraint and caveat> | <relative sources and observation time if applicable>
 ```
 
 Only the human owner may manually toggle `locked`. Evaluate it before schema or freshness checks.
@@ -43,6 +43,15 @@ Preserve unrelated files, links, user notes and unsupported formats. Stop on amb
 - **Missing history.** If the old commit is unavailable, rebuild from the current committed tree. If required objects are unavailable or comparison fails, leave the previous snapshot intact.
 - **No commit.** Confirm an unborn branch or absence of Git independently of command failures. Use `unborn` or `no-git` respectively. For a private local folder, inventory available files once as provisional evidence. Without Git, warn that no exclusion is possible. While the same state persists, skip automatic rescans. Refresh provisional evidence only on request. When Git appears, secure the exclusion before continuing. On transition to an unborn branch retain provisional facts and update the state only.
 
-Cite relative sources. Separate declarations from directly observed facts, date observations and keep uncertainties or disagreements explicit. Omit secrets, private endpoints and raw environment values. Never infer running versions from declarations.
+## Resolve gaps before saving
+
+During inventory or reconciliation of affected facts only, make a targeted second pass before reporting a missing or uncertain requirement:
+
+1. Follow references beyond the main manifest. Check component and workspace configuration, version pins, editor launch profiles, build and test jobs, deployment definitions and setup notes. Search for relevant keys and version strings across likely tracked files. Cross-check that referenced scripts and targets exist.
+2. Separate development, build, test and deployment. Keep a useful scoped answer even when another environment is unknown. A launch profile pins a debug target. A missing referenced script weakens that evidence. Neither establishes the running server version.
+3. If no direct answer exists, compare resolved dependency requirements and other independent constraints. Record the narrowest defensible range or candidates as **inferred**, with sources, reasoning and limitations. A dependency minimum alone cannot identify the project's exact runtime. Retain conflicting evidence rather than picking a winner.
+4. Mark only the remaining gap **unknown**. Briefly identify what evidence would settle it. Avoid guesses, filler and search logs.
+
+Cite relative paths and keys or lines. Date direct observations and distinguish local evidence from committed requirements. Never infer a running version from configuration, the host default or a client library. Omit secrets, private endpoints and raw environment values.
 
 Before saving, recheck the header first. Abort on a new lock or any concurrent change. Confirm the selected HEAD and save facts and metadata atomically, preserving the lock field even for irrelevant commits or identical trees. On failure preserve the original and report the gap.
