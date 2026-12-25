@@ -1,6 +1,6 @@
 # Agent Skills
 
-[[Agent Skills/Work/Index|Work]] · [[Agent Skills/Everyday/Index|Everyday]] · [[Agent Skills/Template|New skill]] · [[Agent Skills/Setup|Agent setup]]
+[[Agent Skills/Work/Index|Work]] · [[Agent Skills/Everyday/Index|Everyday]] · [[Agent Skills/Template|New skill]] · [[Agent Skills/Setup|Agent setup]] · [[Agent Skills/Codex Guide EL|Codex στα ελληνικά]]
 
 ## Development
 [[Agent Skills/Work/project-spec/SKILL|Project Spec]] — keep a private compatibility snapshot synchronized with the local checkout. [[Agent Skills/Setup|Setup]]

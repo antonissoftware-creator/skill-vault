@@ -9,17 +9,24 @@ Maintain one local snapshot per checkout. Resolve the intended project root. Res
 
 ## Entry check
 
-Read only the first three lines of a regular, nonlinked `.spec` and resolve the full local commit with `git rev-parse --verify HEAD^{commit}`. Never fetch. Disable implicit lazy fetching in partial clones. Use this format with actual values:
+Before any Git check, sync, migration or write, locate the root without Git and read the existing `.spec` header through its first blank line. Stop if the file is linked, irregular or unreadable. New snapshots start with:
 
 ```text
 schema: project-spec/1
 synced_at: <UTC ISO 8601>
 head: <full object ID or unborn or no-git>
+locked: false
 
 <scope> | <declared, observed, unknown or conflicting> | <constraint or fact> | <source and observation time if applicable>
 ```
 
-If the schema and timestamp are valid and the exact commit matches, stop synchronization immediately. No scans, probes, ignore edits or timestamp writes. Branch names and elapsed time do not matter. Read relevant saved facts separately when needed.
+Only the human owner may manually toggle `locked`. Evaluate it before schema or freshness checks.
+
+- `locked: true` — use the frozen facts and stop. Preserve every byte, including head and time, across commits, branches, schema changes and explicit refresh requests. Skip all Git checks and writes for this skill.
+- Duplicate, malformed or ambiguous lock — stop without Git or writes and flag it for human review.
+- `locked: false` — continue from the saved head, including after manual unlock. A valid legacy three-line header without the field behaves as unlocked. Add the default on its next necessary write or explicit migration only.
+
+Resolve the full local commit with `git rev-parse --verify HEAD^{commit}`. Never fetch, including implicit lazy fetching. If schema and timestamp are valid and the exact commit matches, stop synchronization. No scans, probes or writes. Read saved facts separately as needed.
 
 ## Before any write
 
@@ -34,4 +41,4 @@ Preserve unrelated files, links, user notes and unsupported formats. Stop on amb
 
 Cite relative sources. Separate declarations from directly observed facts, date observations and keep uncertainties or disagreements explicit. Omit secrets, private endpoints and raw environment values. Never infer running versions from declarations.
 
-After successful reconciliation, recheck the selected HEAD and that the destination has not changed. Save facts and metadata together atomically, even for an irrelevant commit or identical trees. On failure or concurrent change, preserve the prior snapshot and report the gap.
+Before saving, recheck the header first. Abort on a new lock or any concurrent change. Confirm the selected HEAD and save facts and metadata atomically, preserving the lock field even for irrelevant commits or identical trees. On failure preserve the original and report the gap.
