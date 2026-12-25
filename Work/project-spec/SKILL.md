@@ -1,57 +1,51 @@
 ---
 name: project-spec
-description: Check the developer’s private root .spec before every project request, including informational questions. Maintain project-wide compatibility facts independently of the current task.
+description: Check the developer’s private root .spec before every project request, including informational questions. Maintain project-wide technical compatibility facts independently of the current task.
 ---
 
 # Project Spec
 
-Run once before investigating or answering any project question, even when no code changes are requested. A read-only question still triggers normal initialization and sync. The only permitted maintenance writes are the private root `.spec` and its local Git exclusion. Honor explicit no-write instructions, read-only environments and project exclusions. Never stage, commit, push or share the snapshot.
+Apply once before investigating a project request. An ordinary question still initializes a missing snapshot. Respect excluded projects, explicit no-write scope and access limits. Skip unrelated chats. Never stage, publish or copy a private snapshot elsewhere. For explicit local review only, leave originals intact and create private drafts outside the source checkout. Before writing, verify safe new destinations and, in any enclosing repository, that they are untracked and ignored. Never change that repository’s rules for a review.
 
-## What belongs in the snapshot
+## Entry and fast path
 
-Use the request only to identify the checkout and permission boundaries. Select evidence across the whole project independently of the prompt. Apply the same test to initial and incremental sync: would this fact still constrain compatible software across unrelated tasks if the conversation disappeared? Keep durable technical requirements such as supported versions, toolchains and interoperability constraints, scoped by component. Exclude business rules, feature behavior, customer data, calculations, task-specific constants, prompts, answers and investigation notes, even when found in committed code. Finish synchronization before task research. Never append findings from the answer.
-
-## Entry check
-
-Before any Git check, sync, migration or write, locate the root without Git and read the existing `.spec` header through its first blank line. Stop if the file is linked, irregular or unreadable. New snapshots start with:
+Identify one intended checkout without Git. Stop if uncertain. Before Git or writes, inspect only the root `.spec` header through its first blank line if present. Reject links, nonregular files, multiple hard links and unreadable or ambiguous headers. Use this format:
 
 ```text
 schema: project-spec/1
 synced_at: <UTC ISO 8601>
-head: <full object ID or unborn or no-git>
+head: <full local commit ID, unborn or no-git>
 locked: false
 
-<component and environment> | <declared, observed, inferred, unknown or conflicting> | <technical constraint and caveat> | <relative sources and observation time if applicable>
+<component and environment> | <declared, observed, inferred, conflicting or unknown> | <constraint and qualification> | <relative sources>
 ```
 
-Only the human owner may manually toggle `locked`. Evaluate it before schema or freshness checks.
+1. Check the lock before schema or freshness. Only the human owner toggles it. With `locked: true`, use frozen facts and stop, even on explicit refresh or schema change. No Git, migration or writes. For malformed or duplicate locks stop and flag. Treat a valid legacy three-line header as unlocked, adding the default only on a necessary write. After manual unlock resume from the saved head.
+2. Preserve unsupported formats, unrelated files, edits and notes. Stop on invalid metadata. In explicitly read-only scope consult saved facts only.
+3. Resolve `git rev-parse --verify HEAD^{commit}` at the root. Disable lazy fetch and optional Git writes. Never fetch. Distinguish a confirmed unborn branch or non-repository from permission or object errors. If the exact ID or provisional state matches, stop sync immediately. No scans, probes, exclusion checks or writes. Read relevant facts as needed. Only an explicit request to re-inventory or generate review drafts bypasses freshness, never the lock.
 
-- `locked: true` — use the frozen facts and stop. Preserve every byte, including head and time, across commits, branches, schema changes and explicit refresh requests. Skip all Git checks and writes for this skill.
-- Duplicate, malformed or ambiguous lock — stop without Git or writes and flag it for human review.
-- `locked: false` — continue from the saved head, including after manual unlock. A valid legacy three-line header without the field behaves as unlocked. Add the default on its next necessary write or explicit migration only.
+## Select evidence
 
-Resolve the full local commit with `git rev-parse --verify HEAD^{commit}`. Never fetch, including implicit lazy fetching. If schema and timestamp are valid and the exact commit matches, stop synchronization. No scans, probes or writes. Read saved facts separately as needed.
+- **Initial, explicit rebuild or first commit.** Map independently built or deployed components from entry points, manifests and build boundaries. Use the selected commit’s trees and blobs, excluding staged and working changes. If a valid old ID is genuinely unavailable, rebuild from the current commit. Stop on incomplete evidence due to Git errors.
+- **Changed head.** Validate the old full hex ID as a commit. Compare endpoint trees directly, even across branches, rewinds and rebases. Use `git diff --no-ext-diff --no-textconv --name-status -z --no-renames <old> <new> --`. Treat moves as deletion plus addition. Read only changed relevant blobs and directly affected sources, including newly introduced components. Drop invalidated claims and preserve unaffected facts. Advance metadata after success even for irrelevant changes or identical trees.
+- **No commit.** Use `unborn` or `no-git`. Inventory local files once, clearly provisional. Skip symlinks, special files and paths outside the root. Warn when Git protection is unavailable. For an unborn branch secure the exclusion before writing. Retain provisional evidence only from no-git to unborn. From a committed head to either provisional state, rebuild from current local files. Never pass a state label to Git as a revision.
 
-## Before any write
+## Decide what matters
 
-Preserve unrelated files, links, user notes and unsupported formats. Stop on ambiguous ownership or invalid metadata. In Git, check `git ls-files --stage -- .spec` and the current commit tree if present. If indexed or committed, stop and flag the privacy issue. Never untrack automatically. If unignored, append only `/.spec` to the local file resolved by `git rev-parse --git-path info/exclude`. Preserve existing rules. Verify with `git check-ignore -v -- .spec` and require a successful exclusion. If the rule is negated or protection fails, leave the snapshot untouched.
+Use the same criteria regardless of prompt. Keep facts that change compatibility choices across unrelated tasks. Exclude business behavior, customer data, question-specific values, answers and investigation logs. Finish sync before task research.
 
-## Synchronize
+For each component, check applicable boundaries: runtime and language level, build and test environment, deployment platform, framework and dependency resolution, storage and protocol compatibility, native or external requirements. Include only material findings. Separate development from production, clients from servers, host tools from target runtimes and optional or development dependencies from required ones.
 
-- **Missing snapshot or first commit after a provisional snapshot.** Build a focused inventory from the selected commit. Follow the project's own structure to find compatibility constraints, versions, interfaces and dependencies that matter to each component. Use committed trees and blobs, never staged or working copies.
-- **Different commit.** Require the recorded ID to be full-length hexadecimal before using it as a revision. Verify its local commit object. Compare both endpoint trees with `git diff --name-status -M <old> <new> --`, including for rollbacks, switches, rebases and divergent branches. Inspect only relevant changed blobs and directly affected evidence at those IDs. Remove obsolete claims, follow renames and preserve unaffected facts. Never substitute a merge base or an upstream branch.
-- **Missing history.** If the old commit is unavailable, rebuild from the current committed tree. If required objects are unavailable or comparison fails, leave the previous snapshot intact.
-- **No commit.** Confirm an unborn branch or absence of Git independently of command failures. Use `unborn` or `no-git` respectively. For a private local folder, inventory available files once as provisional evidence. Without Git, warn that no exclusion is possible. While the same state persists, skip automatic rescans. Refresh provisional evidence only on request. When Git appears, secure the exclusion before continuing. On transition to an unborn branch retain provisional facts and update the state only.
+Follow direct bootstrap and launch references, including directory changes, required loaders and spawned processes. Identify which runtime actually loads each native dependency. Start with targeted filenames and keys. Read only relevant lock entries and source excerpts. For gaps or conflicts follow one bounded second pass through referenced pins, launch profiles, build jobs, setup notes and actual imports. Confirm that named scripts and targets exist and consumers match the interface provided. Avoid recursive content scans, generated or installed trees, bulk lock dumps, network access, installations, project execution and service probes.
 
-## Resolve gaps before saving
+- **Declared** records exact pins, ranges or locked resolutions with their roles. **Observed** records direct evidence with scope and observation date. Local observations never establish committed or deployed versions.
+- **Inferred** states a defensible bound or candidate, its premises and limits. Intersect constraints only within the same environment and applicable dependency set. Never claim tested support from an intersection.
+- **Conflicting** preserves both sources, their practical consequence and what would settle the choice. **Unknown** identifies only a material remaining gap and the evidence needed. Never hide a partial answer behind a blanket unknown.
 
-During inventory or reconciliation of affected facts only, make a targeted second pass before reporting a missing or uncertain requirement:
+Use one concise row per independent finding. Cite paths plus keys or lines. Check meaningful gaps, stale references and contradictory resolutions before saving. Omit filler, secrets, private endpoints and raw environment values.
 
-1. Follow references beyond the main manifest. Check component and workspace configuration, version pins, editor launch profiles, build and test jobs, deployment definitions and setup notes. Search for relevant keys and version strings across likely tracked files. Cross-check that referenced scripts and targets exist.
-2. Separate development, build, test and deployment. Keep a useful scoped answer even when another environment is unknown. A launch profile pins a debug target. A missing referenced script weakens that evidence. Neither establishes the running server version.
-3. If no direct answer exists, compare resolved dependency requirements and other independent constraints. Record the narrowest defensible range or candidates as **inferred**, with sources, reasoning and limitations. A dependency minimum alone cannot identify the project's exact runtime. Retain conflicting evidence rather than picking a winner.
-4. Mark only the remaining gap **unknown**. Briefly identify what evidence would settle it. Avoid guesses, filler and search logs.
+## Save safely
 
-Cite relative paths and keys or lines. Date direct observations and distinguish local evidence from committed requirements. Never infer a running version from configuration, the host default or a client library. Omit secrets, private endpoints and raw environment values.
+Only write the local snapshot and necessary Git exclusion during normal sync. Before writes recheck the lock and destination for concurrent changes. In Git check `git ls-files --stage -- .spec` and the selected tree when available. Stop if indexed or committed. Never untrack. If needed append only `/.spec` to the local file from `git rev-parse --git-path info/exclude`, preserving existing rules and rejecting unsafe links. Verify a successful, non-negated `git check-ignore -v -- .spec`. Stop if protection fails.
 
-Before saving, recheck the header first. Abort on a new lock or any concurrent change. Confirm the selected HEAD and save facts and metadata atomically, preserving the lock field even for irrelevant commits or identical trees. On failure preserve the original and report the gap.
+Recheck the header, selected state and destination immediately before saving. Atomically replace only an unchanged owned snapshot or create without clobbering. Preserve the lock and user notes. Set sync time and head together only after reconciliation. On failure or concurrent change leave the prior snapshot intact and report the gap.
