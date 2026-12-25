@@ -5,7 +5,7 @@ Copy just the `project-spec` folder into your agent’s personal skills director
 
 Start a new session. Invoke `$project-spec` in Codex or `/project-spec` in Claude Code. For recurring use, add this sentence to the project instructions your agent reads at entry:
 
-> At project entry use project-spec once, then consult relevant local .spec facts before coding. Never share the snapshot.
+> Apply $project-spec once before every project request, including questions. Initialize a missing snapshot even when no code edits are requested. Respect explicit no-write instructions, exclusions and locks. Keep only project-wide technical compatibility evidence independent of the question. Never share the snapshot.
 
 Discovery and instruction following depend on the client. There is no background process or guaranteed automatic trigger. If skills are unsupported, provide SKILL.md as instructions.
 

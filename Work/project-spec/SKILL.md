@@ -1,11 +1,15 @@
 ---
 name: project-spec
-description: Synchronize a developer’s private root .spec at project entry or on explicit request. Inventory compatibility evidence once, then follow changes to the checked-out Git commit.
+description: Check the developer’s private root .spec before every project request, including informational questions. Maintain project-wide compatibility facts independently of the current task.
 ---
 
 # Project Spec
 
-Maintain one local snapshot per checkout. Resolve the intended project root. Respect read-only scope. Never stage, commit, push or share the snapshot.
+Run once before investigating or answering any project question, even when no code changes are requested. A read-only question still triggers normal initialization and sync. The only permitted maintenance writes are the private root `.spec` and its local Git exclusion. Honor explicit no-write instructions, read-only environments and project exclusions. Never stage, commit, push or share the snapshot.
+
+## What belongs in the snapshot
+
+Use the request only to identify the checkout and permission boundaries. Select evidence across the whole project independently of the prompt. Apply the same test to initial and incremental sync: would this fact still constrain compatible software across unrelated tasks if the conversation disappeared? Keep durable technical requirements such as supported versions, toolchains and interoperability constraints, scoped by component. Exclude business rules, feature behavior, customer data, calculations, task-specific constants, prompts, answers and investigation notes, even when found in committed code. Finish synchronization before task research. Never append findings from the answer.
 
 ## Entry check
 
@@ -17,7 +21,7 @@ synced_at: <UTC ISO 8601>
 head: <full object ID or unborn or no-git>
 locked: false
 
-<scope> | <declared, observed, unknown or conflicting> | <constraint or fact> | <source and observation time if applicable>
+<component> | <declared, observed, unknown or conflicting> | <technical compatibility constraint> | <source and observation time if applicable>
 ```
 
 Only the human owner may manually toggle `locked`. Evaluate it before schema or freshness checks.
