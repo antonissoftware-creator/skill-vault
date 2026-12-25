@@ -32,4 +32,8 @@ with tempfile.TemporaryDirectory(prefix="skill test ") as temp:
     spec.unlink()
     spec.symlink_to(root/".env")
     assert run(root).returncode and (root/".env").read_text() == "PASSWORD=SECRET"
+    excluded = root / "BWMS-fixture"
+    excluded.mkdir()
+    assert subprocess.run([sys.executable, "-I", here/"install.py", excluded], capture_output=True).returncode
+    assert not list(excluded.iterdir())
     print("Fixture checks passed")

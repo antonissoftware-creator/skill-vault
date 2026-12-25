@@ -18,6 +18,8 @@ parser.add_argument("--node", type=Path, help="trusted absolute Node executable"
 parser.add_argument("--homelab-db", action="store_true", help="query the local HomeLab PostgreSQL server")
 args = parser.parse_args()
 root = args.root.resolve(strict=True)
+if any(re.search(r"(^|[^a-z0-9])bwms([^a-z0-9]|$)", part, re.I) for part in root.parts):
+    sys.exit("Excluded project. No changes.")
 if args.hook:
     event = json.load(sys.stdin)
     cwd = Path(event["cwd"]).resolve(strict=True)
