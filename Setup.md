@@ -1,17 +1,15 @@
-# Agent setup
+# Using Project Spec
 [[Agent Skills/README|Library]] · [[Agent Skills/Work/project-spec/SKILL|Project Spec]]
 
-For a new or existing writable project on macOS or Linux, open its root. Use Python 3.11+ and a trusted absolute Node path if available.
+Copy just the `project-spec` folder into your agent’s personal skills directory. Its only file is `SKILL.md`. Common locations are `~/.agents/skills/project-spec/` and `~/.claude/skills/project-spec/`. A link to the original folder also works on clients that support symlinks. Avoid replacing an existing installation.
 
-```sh
-skill="/Volumes/External_SSD/Companies/Agent Skills/Work/project-spec"
-python3 -I "$skill/scripts/install.py" "$PWD" --node /opt/homebrew/bin/node
-```
+Start a new session. Invoke `$project-spec` in Codex or `/project-spec` in Claude Code. For recurring use, add this sentence to the project instructions your agent reads at entry:
 
-Omit --node if unavailable. The installer creates .spec and project-local UserPromptSubmit hooks for [Codex](https://developers.openai.com/codex/hooks/) and [Claude Code](https://code.claude.com/docs/en/hooks). Existing settings are preserved. Merge the printed event manually if needed. Restart the agent, review Codex /hooks and approve only the expected command. Check Claude Code /hooks and project trust. Exclude machine-specific hook paths from shared commits. Remove just these hook entries to disable. Moving the library or project requires updating absolute paths.
+> At project entry use project-spec once, then consult relevant local .spec facts before coding. Never share the snapshot.
 
-For other agents, add this instruction to the project's existing rules, adapting absolute paths and preserving other instructions.
+Discovery and instruction following depend on the client. There is no background process or guaranteed automatic trigger. If skills are unsupported, provide SKILL.md as instructions.
 
-> Before each coding task run python3 -I "/absolute/path/to/project-spec/scripts/refresh.py" "/absolute/project/root" and read root .spec. Verify service-specific constraints before edits. Refresh after changing manifests. If refresh fails preserve the file and inspect the evidence manually.
+## Privacy and sync
+Each developer creates a separate root `.spec`. Share only the skill folder. Verify local protection with `git check-ignore -v -- .spec` and confirm `git ls-files --stage -- .spec` is empty. Exclusions cannot protect a tracked file, forced staging or external sync tools. Keep the checkout private and exclude the file from other exports. Without Git, set up protection before the first add.
 
-The scanner never runs project scripts. It checks common Docker images, basic package constraints, scripts and lockfile presence. It does not resolve every range, variable, CI matrix or installed package. Host Node is separate from deployed Node. Database runtime is unknown by default. Only HomeLab uses --homelab-db for a local read-only PostgreSQL version query. For other servers verify interactively and record dated evidence in project rules. Use --check for a read-only preview (exit 1 for drift). Generated content is checksum protected. Move any existing custom .spec yourself before opting in.
+The same commit skips synchronization even with local edits. New commits update affected facts. New folders use provisional evidence until the first commit. A timestamp records the last successful synchronization, not the last visit.
